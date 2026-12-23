@@ -462,7 +462,7 @@ mod selection_tests {
         // The two provider constants are distinct and non-empty. (Env-based
         // branch selection is exercised at runtime / manual smoke — env vars
         // are process-global and unsafe to mutate in parallel tests.)
-        assert_eq!(anthropic::DEFAULT_MODEL, "claude-sonnet-4-6");
+        assert_eq!(anthropic::DEFAULT_MODEL, "claude-sonnet-5-6");
         assert_eq!(ollama::DEFAULT_OLLAMA_MODEL, "glm-5.4");
     }
 

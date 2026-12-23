@@ -77,6 +77,7 @@ mod tests {
             }]),
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req);
         let sys = req.system.as_ref().unwrap();
@@ -98,6 +99,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req);
         assert!(req.system.is_none());
@@ -123,6 +125,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req);
         // interior messages unchanged
@@ -162,6 +165,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req);
         match &req.messages[0].content {
@@ -197,6 +201,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req); // must not panic
     }
@@ -222,6 +227,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         place_breakpoints(&mut req);
         // interior messages stay plain

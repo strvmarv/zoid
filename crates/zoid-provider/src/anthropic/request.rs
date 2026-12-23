@@ -22,6 +22,7 @@ pub fn build(req: &CompletionRequest) -> AnthropicRequest {
         }),
         tools: req.tools.iter().map(tool_def).collect(),
         thinking,
+        output_config: build_output_config(req),
     };
     if let Some(text) = &req.reassert {
         if let Some(last) = out.messages.last_mut() {
@@ -59,13 +60,11 @@ fn build_thinking(req: &CompletionRequest) -> Option<ThinkingConfig> {
                 Some(ThinkingConfig {
                     r#type: ThinkingType::Enabled,
                     budget_tokens: Some(budget),
-                    effort: None,
                 })
             }
             crate::model::ThinkingSupport::Adaptive => Some(ThinkingConfig {
                 r#type: ThinkingType::Adaptive,
                 budget_tokens: None,
-                effort: None,
             }),
             _ => None,
         },
@@ -82,25 +81,34 @@ fn build_thinking(req: &CompletionRequest) -> Option<ThinkingConfig> {
                 Some(ThinkingConfig {
                     r#type: ThinkingType::Enabled,
                     budget_tokens: Some(budget),
-                    effort: None,
                 })
             }
-            crate::model::ThinkingSupport::Adaptive => {
-                let effort = match level {
-                    crate::EffortLevel::Low => "low",
-                    crate::EffortLevel::Medium => "medium",
-                    crate::EffortLevel::High => "high",
-                    crate::EffortLevel::Max => "max",
-                };
-                Some(ThinkingConfig {
-                    r#type: ThinkingType::Adaptive,
-                    budget_tokens: None,
-                    effort: Some(effort.into()),
-                })
-            }
+            crate::model::ThinkingSupport::Adaptive => Some(ThinkingConfig {
+                r#type: ThinkingType::Adaptive,
+                budget_tokens: None,
+            }),
             _ => None,
         },
     }
+}
+
+/// Adaptive models take their effort level in `output_config`.
+fn build_output_config(req: &CompletionRequest) -> Option<OutputConfig> {
+    let crate::ThinkingMode::Effort(level) = req.thinking else {
+        return None;
+    };
+    if req.model_info.thinking != crate::model::ThinkingSupport::Adaptive {
+        return None;
+    }
+    let effort = match level {
+        crate::EffortLevel::Low => "low",
+        crate::EffortLevel::Medium => "medium",
+        crate::EffortLevel::High => "high",
+        crate::EffortLevel::Max => "max",
+    };
+    Some(OutputConfig {
+        effort: effort.into(),
+    })
 }
 
 /// The beta flags needed for thinking on this model, if any.
@@ -109,9 +117,8 @@ pub fn thinking_betas(req: &CompletionRequest) -> Vec<String> {
     match req.thinking {
         crate::ThinkingMode::Off => Vec::new(),
         crate::ThinkingMode::Auto | crate::ThinkingMode::Effort(_) => match info.thinking {
-            crate::model::ThinkingSupport::Budget | crate::model::ThinkingSupport::Adaptive => {
-                vec!["extended-thinking-2025-05-14".into()]
-            }
+            // Adaptive models reject this flag with a 400.
+            crate::model::ThinkingSupport::Budget => vec!["extended-thinking-2025-05-14".into()],
             _ => Vec::new(),
         },
     }
@@ -504,7 +511,16 @@ mod tests {
         };
         let body = serde_json::to_value(build(&r)).unwrap();
         assert_eq!(body["thinking"]["type"], "adaptive");
-        assert_eq!(body["thinking"]["effort"], "max");
+        assert_eq!(body["output_config"]["effort"], "max");
+        assert!(body["thinking"].get("effort").is_none());
+    }
+
+    #[test]
+    fn thinking_betas_empty_for_adaptive_models() {
+        let mut r = req(vec![Message::user("x")], vec![], None);
+        r.model_info = crate::model::model_info("claude-opus-4-8");
+        r.thinking = crate::ThinkingMode::Auto;
+        assert!(thinking_betas(&r).is_empty());
     }
 
     #[test]
