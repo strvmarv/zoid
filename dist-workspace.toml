@@ -22,3 +22,8 @@ create-release = true
 install-path = "CARGO_HOME"
 # Build release binaries with the local-embed feature (candle embedder) baked in.
 features = ["local-embed"]
+
+# dist 0.32.0 defaults Apple silicon builds to macos-14, which GitHub has
+# retired; jobs asking for it are cancelled.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
