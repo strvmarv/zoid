@@ -547,10 +547,87 @@ key_url = "https://console.anthropic.com/settings/keys"
 key_env = "ANTHROPIC_API_KEY"
 
   [[provider.model]]
-  id = "claude-sonnet-4-6"
+  id = "claude-sonnet-5-6"
   wire_shape = "anthropic-messages"
   source = "static"
   default = true
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-opus-5-6"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-fable-5-2"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-haiku-5-5"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-sonnet-5-5"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-opus-5-5"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-fable-5-1"
+  wire_shape = "anthropic-messages"
+  source = "static"
+  context_window = 1000000
+  max_output = 128000
+  tools = true
+  prompt_cache = true
+  thinking = "adaptive"
+  thinking_wire = "anthropic"
+
+  [[provider.model]]
+  id = "claude-sonnet-4-6"
+  wire_shape = "anthropic-messages"
+  source = "static"
   context_window = 1000000
   max_output = 0
   tools = true
@@ -610,7 +687,7 @@ key_env = "ANTHROPIC_API_KEY"
   max_output = 0
   tools = true
   prompt_cache = true
-  thinking = "budget"
+  thinking = "adaptive"
   thinking_wire = "anthropic"
 
   [[provider.model]]
@@ -641,17 +718,6 @@ key_env = "ANTHROPIC_API_KEY"
   source = "static"
   context_window = 200000
   max_output = 64000
-  tools = true
-  prompt_cache = true
-  thinking = "toggle"
-  thinking_wire = "anthropic"
-
-  [[provider.model]]
-  id = "claude-sonnet-4-5-20250929"
-  wire_shape = "anthropic-messages"
-  source = "static"
-  context_window = 200000
-  max_output = 0
   tools = true
   prompt_cache = true
   thinking = "toggle"

@@ -98,8 +98,12 @@ pub struct ThinkingConfig {
     pub r#type: ThinkingType,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub budget_tokens: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub effort: Option<String>,
+}
+
+/// Effort for adaptive thinking. The API takes it here, not inside `thinking`.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct OutputConfig {
+    pub effort: String,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -123,6 +127,8 @@ pub struct AnthropicRequest {
     pub tools: Vec<ToolDef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub thinking: Option<ThinkingConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output_config: Option<OutputConfig>,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -217,6 +223,7 @@ mod tests {
             system: None,
             tools: vec![],
             thinking: None,
+            output_config: None,
         };
         let body = serde_json::to_value(&req).unwrap();
         assert_eq!(
