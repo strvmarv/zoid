@@ -38,7 +38,7 @@
       "description": "Session bootstrap and slash-command skills for the total-recall memory system, imported from strvmarv/total-recall.",
       "source": {
         "repo": "strvmarv/total-recall",
-        "ref": "5842c523f8c7583bbda85334d2f3ca1b0111b6f2"
+        "ref": "ab60f994eff8f531cbda5570a9e2d00e379218cb"
       }
     }
   ]

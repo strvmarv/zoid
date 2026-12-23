@@ -7,7 +7,7 @@ description = "Session bootstrap and slash-command skills for the total-recall m
 
 [source]
 repo = "strvmarv/total-recall"
-ref = "5842c523f8c7583bbda85334d2f3ca1b0111b6f2"
+ref = "ab60f994eff8f531cbda5570a9e2d00e379218cb" # v4.13.2
 subtree = "skills"
 
 [[install]]
@@ -15,4 +15,4 @@ effect = "activate"
 
 [[install]]
 effect = "onboarding_hint"
-text = "total-recall skills installed (restart zoid to load them). Install the total-recall MCP plugin too (:plugin install total-recall) for memory features to work."
+text = "Memory features also need the MCP plugin: :plugin install total-recall"

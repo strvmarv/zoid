@@ -20,5 +20,6 @@ jobs:
             git config user.email "catalog-bot@users.noreply.github.com"
             git add plugins/index.json
             git commit -m "chore(catalog): regenerate index.json"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi

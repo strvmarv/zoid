@@ -599,6 +599,12 @@ pub enum AgentUpdate {
         id: String,
         res: Result<zoid_plugin::manifest::PluginManifest, String>,
     },
+    /// `:plugin install <id>` turned out to name an mcp plugin, which has no
+    /// tree to fetch. Opens the confirm card; it does NOT install.
+    McpInstallRequested {
+        id: String,
+        manifest: zoid_plugin::manifest::PluginManifest,
+    },
 }
 
 /// The tool specs to advertise to the provider.

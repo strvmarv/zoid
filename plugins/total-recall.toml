@@ -5,6 +5,9 @@ kind = ["mcp"]
 name = "Total Recall"
 description = "Multi-tiered memory and knowledge base with semantic search, auto-compaction, and built-in evaluation, over MCP (stdio)."
 
+# Bump the version together with the `ref` in total-recall-skills.toml.
 [mcp.servers.total-recall]
 command = "npx"
-args = ["-y", "@strvmarv/total-recall"]
+args = ["-y", "@strvmarv/total-recall@4.13.2"]
+# Without this, the package's postinstall also edits other tools' MCP configs.
+env = { TOTAL_RECALL_SKIP_HOST_CONFIG = "1" }
