@@ -1,0 +1,18 @@
+[plugin]
+id = "total-recall-skills"
+schema = 1
+kind = ["skills"]
+name = "Total Recall Skills"
+description = "Session bootstrap and slash-command skills for the total-recall memory system, imported from strvmarv/total-recall."
+
+[source]
+repo = "strvmarv/total-recall"
+ref = "ab60f994eff8f531cbda5570a9e2d00e379218cb" # v4.13.2
+subtree = "skills"
+
+[[install]]
+effect = "activate"
+
+[[install]]
+effect = "onboarding_hint"
+text = "Memory features also need the MCP plugin: :plugin install total-recall"

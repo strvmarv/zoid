@@ -4255,6 +4255,9 @@ where
                     zoid::agent::AgentUpdate::McpManifestFetched { id, res } => {
                         apply_mcp_manifest_fetched(app, id, res);
                     }
+                    zoid::agent::AgentUpdate::McpInstallRequested { id, manifest } => {
+                        apply_mcp_install_requested(app, id, manifest);
+                    }
                     zoid::agent::AgentUpdate::WorktreeRequested { action, reply } => {
                         handle_worktree_request(app, action, Some(reply));
                     }
@@ -6490,6 +6493,39 @@ fn apply_mcp_manifest_fetched(
     }
 }
 
+/// Handle `AgentUpdate::McpInstallRequested`: put up the same confirm card the
+/// `:plugin` picker shows, so a typed install needs the same consent. The fetch
+/// ran off-thread, so never replace an overlay the user opened in the meantime.
+fn apply_mcp_install_requested(
+    app: &mut App,
+    id: String,
+    manifest: zoid_plugin::manifest::PluginManifest,
+) {
+    use zoid_tui::state::{CatalogStatus, Overlay, PluginCatalogRow, PluginCatalogState};
+    app.installing_plugin = false;
+    if app.shell.overlay != Overlay::None {
+        app.shell.status_hint = Some(format!(
+            "close the open overlay, then run :plugin install {id} again"
+        ));
+        return;
+    }
+    let mut cat = PluginCatalogState::loading();
+    cat.status = CatalogStatus::Ready;
+    cat.rows = vec![PluginCatalogRow {
+        id: id.clone(),
+        name: manifest.name.clone(),
+        kind_label: "mcp".into(),
+        description: manifest.description.clone(),
+        source_label: String::new(),
+        license: None,
+    }];
+    cat.begin_confirm_loading();
+    app.shell.plugin_catalog = Some(cat);
+    app.shell.overlay = Overlay::PluginCatalog;
+    app.shell.status_hint = None;
+    apply_mcp_manifest_fetched(app, id, Ok(manifest));
+}
+
 /// Map a loaded catalog index (`AgentUpdate::CatalogLoaded`) to `PluginCatalogRow`s.
 /// Skips entries whose kind is not `mode`/`skills`/`mcp`. `source_label` takes
 /// a char-safe (not byte) prefix of the source ref.
@@ -6630,6 +6666,9 @@ fn install_plugin(app: &mut App, arg: String) {
                         .map_err(|e| format!("catalog manifest fetch failed: {e}"))?;
                     let manifest = zoid_plugin::manifest::parse_manifest(&body)?;
                     manifest.validate()?;
+                    if manifest.kind.iter().any(|k| k == "mcp") {
+                        return Ok((manifest, None));
+                    }
                     let src = manifest
                         .source
                         .clone()
@@ -6642,17 +6681,21 @@ fn install_plugin(app: &mut App, arg: String) {
                     let scan = zoid::github_fetch::fetch_tree(&api, &parsed)
                         .await
                         .map_err(|e| format!("plugin fetch failed: {e}"))?;
-                    Ok((manifest, scan))
+                    Ok((manifest, Some(scan)))
                 }
                 .await;
-                let _ = ui_tx
-                    .send(zoid::agent::AgentUpdate::PluginScan {
+                let update = match res {
+                    Ok((manifest, None)) => {
+                        zoid::agent::AgentUpdate::McpInstallRequested { id, manifest }
+                    }
+                    res => zoid::agent::AgentUpdate::PluginScan {
                         id,
                         origin: "catalog".into(),
                         over,
-                        res,
-                    })
-                    .await;
+                        res: res.map(|(m, scan)| (m, scan.expect("non-mcp installs fetch a tree"))),
+                    },
+                };
+                let _ = ui_tx.send(update).await;
             });
         }
         (PluginRef::Url(_), _) => {
@@ -6815,9 +6858,16 @@ fn apply_plugin_scan(
             .iter()
             .filter(|f| f.upstream_path.ends_with("/SKILL.md"))
             .count();
-        app.shell.status_hint = Some(format!(
-            "plugin '{id}' installed ({n} skills). Restart zoid to load them."
-        ));
+        let mut hint = format!("plugin '{id}' installed ({n} skills). Restart zoid to load them.");
+        // Under `--skills`, the manifest's hint was written for a mode install.
+        if over == KindOverride::None {
+            for e in &installed.safe_effects {
+                if let zoid_plugin::effect::Effect::OnboardingHint { text } = e {
+                    hint = format!("{hint} {text}");
+                }
+            }
+        }
+        app.shell.status_hint = Some(hint);
         return false;
     }
 
@@ -10213,6 +10263,70 @@ mod tests {
             prev_active,
             "skills install must not change the active mode"
         );
+    }
+
+    fn mcp_test_manifest() -> zoid_plugin::manifest::PluginManifest {
+        zoid_plugin::manifest::parse_manifest(include_str!("../../../plugins/total-recall.toml"))
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn plugin_install_of_mcp_manifest_opens_the_confirm_card() {
+        let mut app = test_app().await;
+        app.installing_plugin = true;
+        apply_mcp_install_requested(&mut app, "total-recall".into(), mcp_test_manifest());
+        assert!(!app.installing_plugin, "guard must clear");
+        assert_eq!(app.shell.overlay, zoid_tui::state::Overlay::PluginCatalog);
+        let cat = app.shell.plugin_catalog.as_ref().unwrap();
+        assert_eq!(cat.mode, zoid_tui::state::CatalogMode::Confirm);
+        assert_eq!(cat.mcp.as_ref().unwrap().server_name, "total-recall");
+    }
+
+    #[tokio::test]
+    async fn plugin_install_of_mcp_manifest_does_not_replace_an_open_overlay() {
+        let mut app = test_app().await;
+        app.installing_plugin = true;
+        app.shell.overlay = zoid_tui::state::Overlay::PluginCatalog;
+        app.shell.plugin_catalog = Some(zoid_tui::state::PluginCatalogState::loading_read_only());
+        apply_mcp_install_requested(&mut app, "total-recall".into(), mcp_test_manifest());
+        assert!(!app.installing_plugin);
+        assert!(app.shell.plugin_catalog.as_ref().unwrap().mcp.is_none());
+        let hint = app.shell.status_hint.as_deref().unwrap_or_default();
+        assert!(hint.contains(":plugin install total-recall"), "got: {hint}");
+    }
+
+    #[tokio::test]
+    async fn apply_plugin_scan_skills_kind_shows_the_onboarding_hint() {
+        use zoid_core::wizard::{ScannedFile, UpstreamScan};
+        let cfg = tempfile::tempdir().unwrap();
+        std::env::set_var("XDG_CONFIG_HOME", cfg.path());
+        std::env::set_var("HOME", cfg.path());
+        let mut app = test_app().await;
+        let manifest = zoid_plugin::manifest::parse_manifest(include_str!(
+            "../../../plugins/total-recall-skills.toml"
+        ))
+        .unwrap();
+        let scan = UpstreamScan {
+            url: "u".into(),
+            repo: "strvmarv/total-recall".into(),
+            resolved_ref: "SHA".into(),
+            subtree_path: "skills".into(),
+            files: vec![ScannedFile {
+                upstream_path: "skills/commands/SKILL.md".into(),
+                sha: "a".into(),
+                content: "---\nname: commands\ndescription: d\n---\nbody\n".into(),
+            }],
+        };
+        apply_plugin_scan(
+            &mut app,
+            "total-recall-skills".into(),
+            "catalog".into(),
+            zoid::plugin_install::KindOverride::None,
+            Ok((manifest, scan)),
+        );
+        let hint = app.shell.status_hint.as_deref().unwrap_or_default();
+        assert!(hint.contains("Restart"), "got: {hint}");
+        assert!(hint.contains(":plugin install total-recall"), "got: {hint}");
     }
 
     /// A catalog-sourced install carries its manifest through `PluginScan`
