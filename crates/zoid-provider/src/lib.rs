@@ -463,7 +463,7 @@ mod selection_tests {
         // branch selection is exercised at runtime / manual smoke — env vars
         // are process-global and unsafe to mutate in parallel tests.)
         assert_eq!(anthropic::DEFAULT_MODEL, "claude-sonnet-4-6");
-        assert_eq!(ollama::DEFAULT_OLLAMA_MODEL, "glm-5.2:cloud");
+        assert_eq!(ollama::DEFAULT_OLLAMA_MODEL, "glm-5.4");
     }
 
     #[test]
