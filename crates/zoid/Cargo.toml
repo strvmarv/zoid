@@ -54,7 +54,7 @@ tar = "0.4"
 nix = { version = "0.29", default-features = false, features = ["signal"] }
 
 [target.'cfg(windows)'.dependencies]
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [features]
 default = []
