@@ -4,6 +4,13 @@ All notable changes to zoid are documented here. Each `## X.Y.Z` section
 matches a released version tag; `cargo-dist` parses the section matching the
 tag being released and uses it as that release's announcement notes.
 
+## 1.1.4
+
+- Fixes HTTP 400 errors from newer Claude models when thinking is on.
+- Adds the current Claude Sonnet, Opus, Fable and Haiku models; the
+  Anthropic default is now `claude-sonnet-5-6`.
+- Removes `claude-sonnet-4-5-20250929` from the shipped list.
+
 ## 1.1.3
 
 Builds no longer expire. Earlier releases refused to launch 30 days after
