@@ -11,7 +11,7 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 
 /// Default model when `$ZOID_MODEL` is unset (GLM on Ollama Cloud).
-pub const DEFAULT_OLLAMA_MODEL: &str = "glm-5.2:cloud";
+pub const DEFAULT_OLLAMA_MODEL: &str = "glm-5.4";
 
 /// Default context window requested from a **local** Ollama daemon when
 /// `ZOID_NUM_CTX` is unset. A local daemon applies its own (small) default and
