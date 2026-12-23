@@ -103,8 +103,8 @@ pub fn extract_binary(archive: &[u8]) -> Result<Vec<u8>> {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive))?;
     for i in 0..zip.len() {
         let mut file = zip.by_index(i)?;
-        let base = file.name().rsplit(['/', '\\']).next().unwrap_or("");
-        if base == "zoid.exe" {
+        let is_binary = file.name()?.rsplit(['/', '\\']).next() == Some("zoid.exe");
+        if is_binary {
             let mut buf = Vec::new();
             file.read_to_end(&mut buf)?;
             return Ok(buf);

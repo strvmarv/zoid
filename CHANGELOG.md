@@ -4,7 +4,7 @@ All notable changes to zoid are documented here. Each `## X.Y.Z` section
 matches a released version tag; `cargo-dist` parses the section matching the
 tag being released and uses it as that release's announcement notes.
 
-## 1.1.2
+## 1.1.3
 
 Builds no longer expire. Earlier releases refused to launch 30 days after
 they were compiled; run `zoid update` to move off an expired build.
@@ -17,6 +17,8 @@ they were compiled; run `zoid update` to move off an expired build.
 - Empty model responses are retried with a nudge and a cancellable backoff.
 - Click-to-copy no longer misses code blocks after inline diffs.
 - Dependency updates (`rustls`, `zip`, `async-trait`).
+
+1.1.2 was tagged but never released: its Windows build failed.
 
 ## 1.1.1
 

@@ -26,3 +26,14 @@ jobs:
         run: cargo clippy --workspace --all-targets --features zoid/local-embed -- -D warnings
       - name: Rustfmt
         run: cargo fmt --all -- --check
+
+  # Windows-only code is invisible to the Linux job; without this it first
+  # fails at release time.
+  windows-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check -p zoid --features zoid/local-embed
