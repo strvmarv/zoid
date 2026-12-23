@@ -5147,7 +5147,7 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[package]]
 name = "zoid"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5189,7 +5189,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-companion"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -5198,7 +5198,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-core"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5221,7 +5221,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-embed"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "candle-core",
@@ -5237,7 +5237,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-mcp"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "serde",
@@ -5251,11 +5251,11 @@ dependencies = [
 
 [[package]]
 name = "zoid-model"
-version = "1.1.1"
+version = "1.1.2"
 
 [[package]]
 name = "zoid-plugin"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -5265,7 +5265,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-plugin-import"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "reqwest",
@@ -5277,7 +5277,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-provider"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5294,7 +5294,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-registry"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5309,7 +5309,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-syntax"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "proptest",
  "tree-sitter",
@@ -5323,7 +5323,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-testkit"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "serde_json",
  "ulid",
@@ -5333,7 +5333,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-tools"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "globset",
  "nix 0.29.0",
@@ -5349,7 +5349,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-tui"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "insta",
  "pulldown-cmark",
@@ -5366,7 +5366,7 @@ dependencies = [
 
 [[package]]
 name = "zoid-web"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "anyhow",
  "htmd",
