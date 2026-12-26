@@ -45,8 +45,9 @@ To force a version, end the squash commit message with a
 
 The secret `RELEASE_PLEASE_TOKEN` is a fine-grained token of a repository
 admin, limited to this repository, with read and write access to Contents,
-Pull requests, Issues and Actions. The workflows that use it run in the
-`release` environment. Renew it before it expires: the first step of each
+Pull requests, Issues and Actions. Store it as a secret of the `release`
+environment (deployments limited to `main`), not as a repository secret:
+any workflow on any branch can read a repository secret. Renew it before it expires: the first step of each
 release job fails with a message that names the secret.
 
 ## When a release gets stuck
@@ -55,6 +56,11 @@ A release pull request labelled `autorelease: pending` pauses later releases.
 
 - **`Release` failed for a passing reason:** re-run it. Its success finishes
   the release.
+- **`CI` failed on the release commit, so there is no tag:** for a temporary
+  failure, re-run `CI`; its success creates the tag. For a real one, merge
+  the fix, relabel the release pull request to `autorelease: tagged`, then
+  tag the fixed commit on `main` as `vX.Y.Z` by hand. Relabel before you tag.
+  Without that tag, release-please is skipped on every push.
 - **`Release` failed because of the code:** relabel the pull request by hand
   from `autorelease: pending` to `autorelease: tagged`, then merge a `fix`.
 - **The release pull request does not merge:** look at its checks. If they
@@ -69,8 +75,13 @@ A release pull request labelled `autorelease: pending` pauses later releases.
    `Cargo.lock`.
 2. Add a `## X.Y.Z` section to the top of `CHANGELOG.md`.
 3. Check with `node scripts/release/check-version.js --expect X.Y.Z`.
-4. Merge that as `chore: release X.Y.Z`, then
-   `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. Merge that as `chore: release X.Y.Z` and wait for `CI` to pass on `main`.
+5. Tag the merge commit, not your branch:
+
+   ```bash
+   git switch main && git pull
+   git tag vX.Y.Z && git push origin vX.Y.Z
+   ```
 
 release-please stays out of the way until the tag exists. Only maintainers
 push `v*` tags; no agent should.

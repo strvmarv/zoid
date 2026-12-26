@@ -128,9 +128,19 @@ fn mask_version_keeps_width() {
 
 ## Rollout (after review; each settings change needs the maintainer's OK)
 
-- [ ] Maintainer: create the fine-grained token (this repo; contents, pull requests, issues, actions read/write) and enter it as `RELEASE_PLEASE_TOKEN` in environment `release`. Do this before merging, or the first run fails its token check.
-- [ ] Open the PR (title `ci: automate releases`); all checks pass.
+All settings come before the merge, so that no release pull request can merge
+without its checks.
+
+- [ ] Create environment `release`, deployments limited to `main`.
+- [ ] Maintainer: enter the token there as `RELEASE_PLEASE_TOKEN` (this repo;
+  contents, pull requests, issues, actions read/write), then delete the
+  repository secret of the same name.
+- [ ] Open the PR (title `ci: automate releases`); `test`, `windows-check` and
+  `PR title` pass.
 - [ ] Squash only (title from PR title, blank message), enable auto-merge.
+- [ ] On `main` protection: require those three checks; turn off "up to date",
+  code-owner review and last-push approval.
 - [ ] Merge. No release PR is expected: this is a `ci` commit.
-- [ ] On `main` protection: required checks `test`, `windows-check`, `PR title`; turn off "up to date", code-owner review and last-push approval.
-- [ ] Confirm the `Release PR` run is green. The first real proof is the next `fix` or `feat` merge: watch PR, tag, assets, label, then `zoid update`. Token permissions are unproven until then.
+- [ ] Confirm the `Release PR` run is green. The first real proof is the next
+  `fix` or `feat` merge: watch PR, tag, assets, label, then `zoid update`.
+  Token permissions are unproven until then.
