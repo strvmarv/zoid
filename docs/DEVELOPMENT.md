@@ -99,9 +99,9 @@ fallback or progressive-collapse logic is needed in render code.
 ## Plugin catalog
 
 The `plugins/` directory holds one TOML manifest per plugin plus a
-generated `index.json`. The `catalog-index.yml` workflow regenerates
-`index.json` when `plugins/*.toml` changes. To add a plugin, create a
-`plugins/<id>.toml` and push — CI handles the rest.
+generated `index.json`. To add or change a plugin, edit
+`plugins/<id>.toml`, run `python3 scripts/gen_index.py plugins` (Python 3.11
+or newer) and commit both; CI fails when `index.json` is stale.
 
 ## Memory
 

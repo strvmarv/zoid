@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkToken, main } from './check-release-token.js';
 
-const FAKE_TOKEN = 'ghp_FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE0123';
+const FAKE_TOKEN = 'not-a-real-token';
 
 /** A fake gh runner: answers by the api path, records the calls. */
 function fakeRun({ login = 'releaser\n', admin = 'true\n', loginStatus = 0, adminStatus = 0 } = {}) {
@@ -19,12 +19,12 @@ function fakeRun({ login = 'releaser\n', admin = 'true\n', loginStatus = 0, admi
 
 test('an admin credential is ok and the login is returned', () => {
   const { run, calls } = fakeRun();
-  const r = checkToken({ run, repository: 'strvmarv/total-recall' });
+  const r = checkToken({ run, repository: 'strvmarv/zoid' });
   assert.equal(r.ok, true);
   assert.equal(r.login, 'releaser');
   assert.deepEqual(calls, [
     ['api', 'user', '--jq', '.login'],
-    ['api', 'repos/strvmarv/total-recall', '--jq', '.permissions.admin'],
+    ['api', 'repos/strvmarv/zoid', '--jq', '.permissions.admin'],
   ]);
 });
 
@@ -52,7 +52,7 @@ test('anything but the word true for admin is not ok', () => {
 });
 
 test('main: exit 0 with the login for an admin, never the token', () => {
-  const env = { GITHUB_REPOSITORY: 'strvmarv/total-recall', GH_TOKEN: FAKE_TOKEN };
+  const env = { GITHUB_REPOSITORY: 'strvmarv/zoid', GH_TOKEN: FAKE_TOKEN };
   const r = main([], env, { run: fakeRun().run });
   assert.equal(r.code, 0);
   assert.match(r.out, /releaser/);
@@ -60,7 +60,7 @@ test('main: exit 0 with the login for an admin, never the token', () => {
 });
 
 test('main: exit 1 with an ::error:: when the credential is not an admin, never the token', () => {
-  const env = { GITHUB_REPOSITORY: 'strvmarv/total-recall', GH_TOKEN: FAKE_TOKEN };
+  const env = { GITHUB_REPOSITORY: 'strvmarv/zoid', GH_TOKEN: FAKE_TOKEN };
   const r = main([], env, { run: fakeRun({ admin: 'false' }).run });
   assert.equal(r.code, 1);
   assert.match(r.out, /^::error::.*not an admin of the repository/);

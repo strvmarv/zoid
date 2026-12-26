@@ -18,8 +18,19 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@nextest
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with: { python-version: "3.11" }
+      - name: Release script tests
+        run: node --test scripts/release/*.test.js
+      - name: Plugin index is up to date
+        run: |
+          python scripts/gen_index.py plugins
+          git diff --exit-code plugins/index.json
       - name: Build
-        run: cargo build --workspace --features zoid/local-embed
+        run: cargo build --workspace --features zoid/local-embed --locked
       - name: Test
         run: cargo nextest run --workspace --features zoid/local-embed --no-fail-fast
       - name: Clippy
@@ -36,4 +47,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Check
-        run: cargo check -p zoid --features zoid/local-embed
+        run: cargo check -p zoid --features zoid/local-embed --locked
