@@ -1,0 +1,76 @@
+name: Release PR
+
+# Opens and updates the release pull request with release-please, and switches on auto-merge for it.
+#
+# Runs on every push to main (and by hand). release-please reads the commits since the last release,
+# opens or updates the pull request that bumps the version files and CHANGELOG.md, and when it did,
+# `gh pr merge --auto --squash` lets GitHub merge it once the required checks pass. It never bypasses
+# branch protection.
+#
+# scripts/release/release-guard.js runs release-please only when the tag of the manifest version
+# exists. A release by hand merges its version bump before its tag; release-please would then scan
+# every commit back to the bootstrap commit and open a release pull request at a version nobody
+# asked for, which would auto-merge.
+#
+# The job runs in the `release` environment and uses RELEASE_PLEASE_TOKEN, an admin's token: with the
+# built-in token the pull request would start no checks. scripts/release/workflows.test.js pins this.
+
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Open or update the release PR
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Check the release credential
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: node scripts/release/check-release-token.js
+
+      - name: Fetch the tags
+        run: git fetch --tags --force origin
+
+      - name: Check the release guard
+        id: guard
+        run: node scripts/release/release-guard.js --root . --output "$GITHUB_OUTPUT"
+
+      - name: Run release-please
+        id: release-please
+        if: steps.guard.outputs.run == 'true'
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Merge the release pull request when its checks pass
+        if: steps.guard.outputs.run == 'true' && steps.release-please.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          RELEASE_PR: ${{ steps.release-please.outputs.pr }}
+        run: |
+          number=$(printf '%s' "$RELEASE_PR" | jq -r .number)
+          case "$number" in
+            ''|*[!0-9]*) echo "::error::The release-please action gave no pull request number."; exit 1 ;;
+          esac
+          gh pr merge "$number" --auto --squash
