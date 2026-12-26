@@ -66,3 +66,13 @@ test('every script a workflow runs exists', () => {
     }
   }
 });
+
+test('the title checks are read-only, hold no secret, cannot be skipped and use the default checkout', () => {
+  for (const name of ['pr-title', 'commit-title']) {
+    const yml = read(name);
+    assert.match(yml, /^permissions:\n {2}contents: read\n\n/m, name);
+    assert.doesNotMatch(yml, /secrets\./, name);
+    assert.doesNotMatch(yml, /^ +(if|continue-on-error|permissions):/m, name);
+    assert.match(yml, /uses: actions\/checkout@v\d+\n\n/, name);
+  }
+});
