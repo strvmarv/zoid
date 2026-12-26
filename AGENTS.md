@@ -40,6 +40,13 @@ cargo insta test --accept -p zoid-tui
 Confirm `git diff` is intentional before committing — snapshot changes
 should be reviewed, not blindly accepted.
 
+## Commits and releases
+
+Pull request titles are conventional commits (`type(scope)!: subject`) and
+drive the release. Do not bump versions, edit `CHANGELOG.md` or push tags by
+hand. After changing `plugins/*.toml`, run
+`python3 scripts/gen_index.py plugins` and commit `plugins/index.json`.
+
 ## Terminal minimum size
 
 The TUI enforces a hard minimum of 160×40 (`layout::MIN_WIDTH` /

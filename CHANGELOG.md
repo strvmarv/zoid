@@ -1,8 +1,9 @@
 # Changelog
 
-All notable changes to zoid are documented here. Each `## X.Y.Z` section
-matches a released version tag; `cargo-dist` parses the section matching the
-tag being released and uses it as that release's announcement notes.
+All notable changes to zoid are documented here. Each version section
+matches a released tag; `cargo-dist` uses the section of the tag being
+released as that release's notes. Sections are written by the release
+automation (see `docs/RELEASING.md`).
 
 ## 1.1.4
 
