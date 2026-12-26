@@ -13,7 +13,3 @@
 ## Breaking changes
 
 - [ ] This changes existing behavior (if yes, describe below)
-
-## Changelog
-
-- [ ] This needs a `## X.Y.Z` entry in `CHANGELOG.md`

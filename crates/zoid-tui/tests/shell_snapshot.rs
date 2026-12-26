@@ -9,6 +9,8 @@ use zoid_tui::render_shell;
 use zoid_tui::state::{DrawerId, Focus, Overlay, ShellState, Zoom};
 use zoid_tui::EconomyView;
 
+mod common;
+
 /// The shipped registry parsed from `crates/zoid-model/models.toml`, so the
 /// config-overlay tests exercise `build_sections`/`provider_options`/`model_options`
 /// against the same data the app sees (an empty `Registry::default()` would
@@ -53,6 +55,7 @@ fn draw_econ(state: &ShellState, econ: &EconomyView, msgs: &[ChatMsg], w: u16, h
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     terminal.backend().to_string()
@@ -103,6 +106,7 @@ fn draw_body(
                 false,
                 view,
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     terminal.backend().to_string()
@@ -396,6 +400,7 @@ fn long_turn_wraps_instead_of_clipping() {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     let buf = terminal.backend().buffer().clone();
@@ -538,6 +543,7 @@ fn economy_drawer_selection_highlights_only_when_rail_focused() {
                     false,
                     &normal_view(),
                 );
+                common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
             })
             .unwrap();
         terminal
@@ -669,6 +675,7 @@ fn draw_zoom(zoom: Zoom, w: u16, h: u16) -> String {
                 false,
                 &view,
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     format!("{:#?}", terminal.backend().buffer())
@@ -753,6 +760,7 @@ fn draw_overlay(overlay: Overlay, w: u16, h: u16) -> String {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     format!("{:#?}", terminal.backend().buffer())
@@ -821,6 +829,7 @@ fn growing_message_box_frame() {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     insta::assert_snapshot!(format!("{:#?}", terminal.backend().buffer()));
@@ -860,6 +869,7 @@ fn markdown_message_frame() {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     insta::assert_snapshot!(format!("{:#?}", terminal.backend().buffer()));
@@ -891,6 +901,7 @@ fn running_title_frame() {
                 true,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     insta::assert_snapshot!(format!("{:#?}", terminal.backend().buffer()));
@@ -928,6 +939,7 @@ fn draw_delegated(w: u16, h: u16) -> String {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     // Buffer Debug per §8 snapshot standard — captures the DELEGATE_BG style.
@@ -1412,4 +1424,26 @@ fn table_basic() {
     }];
     let rendered = draw(&state, &msgs, 60, 18);
     insta::assert_snapshot!(rendered);
+}
+
+#[test]
+fn mask_version_hides_any_version_width() {
+    use ratatui::{buffer::Buffer, layout::Rect, style::Color, style::Style};
+
+    let bar = |version: &str| {
+        let mut buf = Buffer::empty(Rect::new(0, 0, 20, 1));
+        buf.set_string(0, 0, format!("v{version}"), Style::new().fg(Color::Red));
+        buf.set_string(14, 0, "zoid", Style::new());
+        buf
+    };
+    let expected = bar("X.Y.Z");
+    for version in ["1.1.4", "1.10.0", "10.10.10"] {
+        let mut buf = bar(version);
+        common::mask_version(&mut buf, version);
+        assert_eq!(buf, expected, "{version}");
+    }
+
+    let mut other = Buffer::with_lines(["no version here"]);
+    common::mask_version(&mut other, "1.1.4");
+    assert_eq!(other, Buffer::with_lines(["no version here"]));
 }

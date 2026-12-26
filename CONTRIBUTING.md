@@ -27,6 +27,11 @@ cargo nextest run --workspace --features zoid/local-embed --no-fail-fast
   change usually means a real bug, not a snapshot to blindly accept.
 - Keep pull requests focused on one change. Larger changes are easier to
   review (and merge) as a sequence of smaller ones.
+- Give the pull request a conventional title, such as `fix: keep the cursor
+  visible`. It becomes the changelog line and picks the version; see
+  [docs/RELEASING.md](docs/RELEASING.md).
+- Leave the version and `CHANGELOG.md` alone: the release automation writes
+  them.
 
 ## Repository conventions
 

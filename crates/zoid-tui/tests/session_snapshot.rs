@@ -9,6 +9,8 @@ use zoid_tui::render_shell;
 use zoid_tui::state::{Overlay, ShellState, Zoom};
 use zoid_tui::EconomyView;
 
+mod common;
+
 fn normal_view() -> ChatView {
     ChatView {
         zoom: Zoom::Normal,
@@ -40,6 +42,7 @@ fn draw(state: &ShellState, msgs: &[ChatMsg], w: u16, h: u16) -> String {
                 false,
                 &normal_view(),
             );
+            common::mask_version(f.buffer_mut(), env!("CARGO_PKG_VERSION"));
         })
         .unwrap();
     terminal.backend().to_string()
