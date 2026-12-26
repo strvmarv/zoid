@@ -47,14 +47,31 @@ The secret `RELEASE_PLEASE_TOKEN` is a fine-grained token of a repository
 admin, limited to this repository, with read and write access to Contents,
 Pull requests, Issues and Actions. Store it as a secret of the `release`
 environment (deployments limited to `main`), not as a repository secret:
-any workflow on any branch can read a repository secret. Renew it before it expires: the first step of each
-release job fails with a message that names the secret.
+any workflow on any branch can read a repository secret. Renew it before it
+expires: the first step of each release job fails with a message that names
+the secret.
+
+## Repository settings
+
+The automation depends on these:
+
+- Squash merging only, with the pull request title as the commit title and a
+  blank message.
+- "Allow auto-merge" on.
+- On `main`: a pull request is required, with the checks `test`,
+  `windows-check` and `PR title`. "Require branches to be up to date",
+  code-owner review and approval of the last push are off.
+- A `release` environment that only `main` can deploy to.
 
 ## When a release gets stuck
 
 A release pull request labelled `autorelease: pending` pauses later releases.
+Removing that label is what lets releases continue. To relabel by hand before
+any release has finished, you may have to create the `autorelease: tagged`
+label first. A `fix` merged while releases were paused starts nothing by
+itself: run the `Release PR` workflow by hand after relabelling.
 
-- **`Release` failed for a passing reason:** re-run it. Its success finishes
+- **`Release` failed for a temporary reason:** re-run it. Its success finishes
   the release.
 - **`CI` failed on the release commit, so there is no tag:** for a temporary
   failure, re-run `CI`; its success creates the tag. For a real one, merge

@@ -1,7 +1,7 @@
 // scripts/release/check-release-token.js — checks that the credential in GH_TOKEN is a user with admin rights on
-// this repository. The release workflows push to main and open the release pull request with a
-// personal access token that bypasses the `default` ruleset; the built-in GITHUB_TOKEN would instead
-// make a push fail late, or open a pull request that starts no checks. This check says so first.
+// this repository. The release workflows open the release pull request and push the release tag with a
+// personal access token; with the built-in GITHUB_TOKEN the pull request would start no checks and the
+// tag would start no release. This check says so first.
 // Zero dependencies, ESM.
 //
 //   GH_TOKEN=... GITHUB_REPOSITORY=owner/repo node scripts/release/check-release-token.js
